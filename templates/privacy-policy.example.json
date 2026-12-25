@@ -1,0 +1,29 @@
+{
+  "expected_git_email": "your-handle@users.noreply.github.com",
+  "forbidden_literals": [
+    "REPLACE_WITH_YOUR_PRIVATE_COMPANY_NAME",
+    "REPLACE_WITH_YOUR_INTERNAL_PROJECT_ALIAS",
+    "REPLACE_WITH_YOUR_PERSONAL_NAME"
+  ],
+  "scan_extensions": [
+    ".md",
+    ".txt",
+    ".json",
+    ".yaml",
+    ".yml",
+    ".js",
+    ".mjs",
+    ".ts",
+    ".tsx",
+    ".py",
+    ".sh",
+    ".html",
+    ".css",
+    ".env"
+  ],
+  "ignore_dirs": [
+    ".git",
+    "node_modules",
+    "dist-cache"
+  ]
+}

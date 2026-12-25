@@ -1,0 +1,56 @@
+{
+  "$schema": "https://example.org/schemas/guardrailed-agent-workflow.v1.json",
+  "workflow_name": "guardrailed-multi-agent-dev-desk",
+  "version": "1.0.0",
+  "isolation": {
+    "strategy": "git-worktree",
+    "max_parallel_builders": 3,
+    "disallow_shared_file_writes": true
+  },
+  "roles": {
+    "scout": {
+      "permissions": ["read_files", "search_code", "read_docs"],
+      "write_access": false,
+      "output_artifact": "task-spec.md",
+      "model_tier": "reasoning-high"
+    },
+    "builder": {
+      "permissions": ["read_files", "write_files", "run_local_tests"],
+      "network_write_access": false,
+      "max_retries_per_gate": 3,
+      "model_tier": "coding-fast"
+    },
+    "reviewer": {
+      "permissions": ["read_files", "read_diff", "read_test_logs"],
+      "write_access": false,
+      "prompt_file": "./prompts/reviewer-agent.md",
+      "verdict_values": ["APPROVE", "BLOCK"],
+      "model_tier": "reasoning-high"
+    }
+  },
+  "deterministic_gates": [
+    {
+      "id": "unit_tests",
+      "command": "node test.mjs",
+      "required_exit_code": 0,
+      "timeout_ms": 30000
+    },
+    {
+      "id": "privacy_airlock",
+      "command": "node ./templates/pre-push-privacy-gate.mjs --mode dir --target ./dist --policy ./privacy-policy.json",
+      "required_exit_code": 0,
+      "timeout_ms": 15000
+    }
+  ],
+  "human_in_the_loop_required_for": [
+    "git_push_public",
+    "publish_package_or_listing",
+    "financial_transaction",
+    "external_social_post"
+  ],
+  "failure_policy": {
+    "on_external_http_error": "log_exact_status_and_fallback_or_block",
+    "forbid_fabricating_unverified_data": true,
+    "forbid_weakening_test_assertions": true
+  }
+}
